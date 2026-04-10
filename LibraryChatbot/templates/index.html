@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>📚 Smart Library Chatbot</title>
+
+    <!-- Link CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div id="chat-container">
+    <div id="header">📚 Smart Library Chatbot 🤖</div>
+
+    <div id="messages"></div>
+
+    <div id="typing">Bot is typing...</div>
+
+    <div id="input-area">
+        <input type="text" id="input" placeholder="Ask about books..." />
+        <button onclick="send()">➤</button>
+    </div>
+</div>
+
+<script>
+function send() {
+    let input = document.getElementById("input");
+    let msg = input.value;
+
+    if(msg.trim() === "") return;
+
+    let messages = document.getElementById("messages");
+
+    messages.innerHTML += `<div class='msg user'>${msg}</div>`;
+
+    document.getElementById("typing").style.display = "block";
+
+    fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: msg})
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("typing").style.display = "none";
+
+        messages.innerHTML += `<div class='msg bot'>${data.response}</div>`;
+        messages.scrollTop = messages.scrollHeight;
+    });
+
+    input.value = "";
+}
+
+document.getElementById("input").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        send();
+    }
+});
+</script>
+
+</body>
+</html>
